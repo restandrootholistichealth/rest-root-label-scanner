@@ -118,7 +118,21 @@
         <button type="button" class="chip" data-v="dairy-free">Dairy-free</button>
         <button type="button" class="chip" data-v="nut-free">Nut-free</button>
         <button type="button" class="chip" data-v="egg-free">Egg-free</button>
-        <button type="button" class="chip" data-v="vegetarian">Vegetarian</button>
+      </div>
+
+      <label class="field">Way of eating <span style="font-weight:400;text-transform:none;letter-spacing:0;">(pick one, or none)</span></label>
+      <div class="chips" id="diet">
+        <button type="button" class="chip" data-v="diet:aip">AIP</button>
+        <button type="button" class="chip" data-v="diet:paleo">Paleo</button>
+        <button type="button" class="chip" data-v="diet:whole30">Whole30</button>
+        <button type="button" class="chip" data-v="diet:keto">Keto</button>
+        <button type="button" class="chip" data-v="diet:carnivore">Carnivore</button>
+        <button type="button" class="chip" data-v="diet:mediterranean">Mediterranean</button>
+        <button type="button" class="chip" data-v="diet:low-carb">Low-carb</button>
+        <button type="button" class="chip" data-v="diet:low-fodmap">Low-FODMAP</button>
+        <button type="button" class="chip" data-v="diet:vegetarian">Vegetarian</button>
+        <button type="button" class="chip" data-v="diet:vegan">Vegan</button>
+        <button type="button" class="chip" data-v="diet:pescatarian">Pescatarian</button>
       </div>
 
       <label class="field" for="dislikes">Foods your family won't eat</label>
@@ -193,6 +207,7 @@
   function setSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); }
   ['dinners', 'minutes', 'budget'].forEach(id => document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener('click', () => setSeg(id, b.dataset.v))));
   document.querySelectorAll('#needs .chip').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+  document.querySelectorAll('#diet .chip').forEach(c => c.addEventListener('click', () => { const was = c.classList.contains('on'); document.querySelectorAll('#diet .chip').forEach(x => x.classList.remove('on')); if (!was) c.classList.add('on'); }));
   function stepVal(id) { return +document.querySelector(`.stepper[data-id="${id}"] span`).textContent; }
   function setStep(id, v) { document.querySelector(`.stepper[data-id="${id}"] span`).textContent = v; }
 
@@ -201,7 +216,7 @@
     if (p.adults != null) setStep('adults', p.adults);
     if (p.kids != null) setStep('kids', p.kids);
     ['dinners', 'minutes', 'budget'].forEach(id => { if (p[id]) setSeg(id, p[id]); });
-    if (Array.isArray(p.needs)) document.querySelectorAll('#needs .chip').forEach(c => c.classList.toggle('on', p.needs.includes(c.dataset.v)));
+    if (Array.isArray(p.needs)) document.querySelectorAll('#needs .chip, #diet .chip').forEach(c => c.classList.toggle('on', p.needs.includes(c.dataset.v) || (c.dataset.v === 'diet:vegetarian' && p.needs.includes('vegetarian'))));
     if (p.dislikes != null) document.getElementById('dislikes').value = p.dislikes;
     document.getElementById('lunches').checked = !!p.lunches;
   }
@@ -222,7 +237,7 @@
     const opts = {
       adults: stepVal('adults'), kids: stepVal('kids'),
       dinners: +segVal('dinners') || 5, minutes: +segVal('minutes') || 30, budget: segVal('budget') || 'moderate',
-      needs: [...document.querySelectorAll('#needs .chip.on')].map(c => c.dataset.v),
+      needs: [...document.querySelectorAll('#needs .chip.on, #diet .chip.on')].map(c => c.dataset.v),
       dislikes: document.getElementById('dislikes').value.trim(),
       lunches: document.getElementById('lunches').checked,
     };

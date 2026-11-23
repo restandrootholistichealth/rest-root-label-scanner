@@ -3,6 +3,7 @@
 // plus a combined shopping list that can be sent to the Clean Cart Builder.
 // Access: shared password (emailed after purchase), checked on every request.
 
+import { dietRules, needsLabel } from './_diets.js';
 import Anthropic from "@anthropic-ai/sdk";
 import { checkAccess } from "./_auth.js";
 
@@ -29,7 +30,7 @@ ${JSON.stringify(s.keep)}`;
 }
 
 function basePrompt({ adults, kids, dinners, minutes, budget, needs, dislikes, lunches }) {
-  const needsText = needs && needs.length ? needs.join(', ') : 'none';
+  const needsText = needsLabel(needs);
   return `You are the Rest & Root Clean Meal Planner, made by Lindsay Greear, certified naturopath. You plan simple, family-friendly, whole-food meals for busy moms. Respond ONLY with valid JSON, no markdown, no preamble.
 
 THE FAMILY
@@ -47,6 +48,7 @@ STRICT DIET RULES — never break these:
 - Egg-free: no eggs, including in baked goods and as binders.
 - Vegetarian: no meat, poultry, or fish.
 If a rule applies, every meal, lunch, and shopping list item must follow it.
+${dietRules(needs)}
 
 REST & ROOT STANDARDS
 - Real, whole-food ingredients. No boxed mixes, seasoning packets, canned cream soups, or bottled dressings — make simple sauces from scratch or name a clean bottled option to look for.
@@ -113,7 +115,7 @@ export default async function handler(req, res) {
     dinners: clampInt(b.dinners, 3, 7, 5),
     minutes: clampInt(b.minutes, 15, 90, 30),
     budget: ['tight', 'moderate', 'flexible'].includes(b.budget) ? b.budget : 'moderate',
-    needs: Array.isArray(b.needs) ? b.needs.slice(0, 10).map(String) : [],
+    needs: Array.isArray(b.needs) ? b.needs.slice(0, 12).map(String) : [],
     dislikes: String(b.dislikes || '').slice(0, 300),
     lunches: !!b.lunches,
   };

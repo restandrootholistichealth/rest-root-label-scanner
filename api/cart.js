@@ -4,6 +4,7 @@
 // Access: a shared password (emailed after purchase) is sent with every
 // request and checked here, so the AI can't be used without buying.
 
+import { dietRules, needsLabel } from './_diets.js';
 import Anthropic from "@anthropic-ai/sdk";
 import { checkAccess } from "./_auth.js";
 
@@ -31,7 +32,7 @@ const BUDGET_HINTS = {
 function buildPrompt({ list, store, budget, needs }) {
   const storeHint = STORE_HINTS[store] || STORE_HINTS.other;
   const budgetHint = BUDGET_HINTS[budget] || BUDGET_HINTS.moderate;
-  const needsText = needs && needs.length ? needs.join(', ') : 'none';
+  const needsText = needsLabel(needs);
 
   return `You are the Rest & Root Clean Cart Builder, made by Lindsay Greear, certified naturopath. You help busy moms turn their normal grocery list into a cleaner one they can actually buy at their store, without fear and without blowing the budget. Respond ONLY with valid JSON, no markdown, no preamble.
 
@@ -39,7 +40,7 @@ THE SHOPPER
 - Store: ${storeHint}
 - ${budgetHint}
 - Household needs: ${needsText}. Every suggestion MUST respect these. If she is gluten-free, never suggest anything with wheat, barley, rye, or regular oats (only certified gluten-free oats). Dairy-free means no milk, butter, cheese, whey, or casein. Nut-free means no tree nuts or peanuts, including nut flours and nut milks. Egg-free means no eggs. If an original item conflicts with her needs, give a compliant swap.
-
+${dietRules(needs)}${dietRules(needs) ? '- If an item on her list does not fit her way of eating, mark it as a swap and give the closest item that does fit (for example, cauliflower rice for rice on keto, coconut aminos for soy sauce on AIP). If nothing fits, say to skip it and why in a few words.\n' : ''}
 WHAT "CLEANER" MEANS (Rest & Root standards)
 Priority to replace: artificial dyes (Red 40, Yellow 5/6, Blue 1), high fructose corn syrup, artificial sweeteners (sucralose, aspartame, ace-K), artificial flavors, nitrates/nitrites in processed meats, BHA/BHT/TBHQ, carrageenan, MSG and hidden glutamates, partially hydrogenated oils, fragranced cleaning or personal care products.
 Worth improving: seed oils (canola, soybean, corn, cottonseed) — prefer avocado, olive, coconut oil, butter, or ghee; enriched/bleached flour — prefer whole grain or organic; conventional dairy — prefer organic or rBGH-free; the Dirty Dozen produce (strawberries, spinach, kale, grapes, apples, peaches, cherries, pears, nectarines, bell peppers, celery, tomatoes) — prefer organic; conventional meat — prefer grass-fed, pasture-raised, or no antibiotics; table salt — prefer sea salt.
@@ -121,7 +122,7 @@ export default async function handler(req, res) {
     const message = await client.messages.create({
       model: "claude-sonnet-4-6",
       max_tokens: 6000,
-      messages: [{ role: "user", content: buildPrompt({ list: cleanList, store, budget, needs: Array.isArray(needs) ? needs.slice(0, 10) : [] }) }],
+      messages: [{ role: "user", content: buildPrompt({ list: cleanList, store, budget, needs: Array.isArray(needs) ? needs.slice(0, 12).map(String) : [] }) }],
     });
     const text = message.content.map(c => c.text || "").join("").trim();
     const parsed = parseJson(text);

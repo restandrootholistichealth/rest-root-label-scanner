@@ -128,7 +128,21 @@
         <button type="button" class="chip" data-v="nut-free">Nut-free</button>
         <button type="button" class="chip" data-v="egg-free">Egg-free</button>
         <button type="button" class="chip" data-v="feeding young kids">Young kids</button>
-        <button type="button" class="chip" data-v="vegetarian">Vegetarian</button>
+      </div>
+
+      <label class="field">Way of eating <span style="font-weight:400;text-transform:none;letter-spacing:0;">(pick one, or none)</span></label>
+      <div class="chips" id="diet">
+        <button type="button" class="chip" data-v="diet:aip">AIP</button>
+        <button type="button" class="chip" data-v="diet:paleo">Paleo</button>
+        <button type="button" class="chip" data-v="diet:whole30">Whole30</button>
+        <button type="button" class="chip" data-v="diet:keto">Keto</button>
+        <button type="button" class="chip" data-v="diet:carnivore">Carnivore</button>
+        <button type="button" class="chip" data-v="diet:mediterranean">Mediterranean</button>
+        <button type="button" class="chip" data-v="diet:low-carb">Low-carb</button>
+        <button type="button" class="chip" data-v="diet:low-fodmap">Low-FODMAP</button>
+        <button type="button" class="chip" data-v="diet:vegetarian">Vegetarian</button>
+        <button type="button" class="chip" data-v="diet:vegan">Vegan</button>
+        <button type="button" class="chip" data-v="diet:pescatarian">Pescatarian</button>
       </div>
 
       <button class="btn" id="goBtn" onclick="build()">🛒 Build My Clean Cart</button>
@@ -190,7 +204,7 @@
     if (!prefs) return;
     if (prefs.store) document.getElementById('store').value = prefs.store;
     if (prefs.budget) setSeg(prefs.budget);
-    if (Array.isArray(prefs.needs)) document.querySelectorAll('#needs .chip').forEach(c => c.classList.toggle('on', prefs.needs.includes(c.dataset.v)));
+    if (Array.isArray(prefs.needs)) document.querySelectorAll('#needs .chip, #diet .chip').forEach(c => c.classList.toggle('on', prefs.needs.includes(c.dataset.v) || (c.dataset.v === 'diet:vegetarian' && prefs.needs.includes('vegetarian'))));
   }
 
   // Swaps she saved from scan results get added to the top of her list.
@@ -231,6 +245,7 @@
   function setSeg(v) { document.querySelectorAll('#budget button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
   document.querySelectorAll('#budget button').forEach(b => b.addEventListener('click', () => setSeg(b.dataset.v)));
   document.querySelectorAll('#needs .chip').forEach(c => c.addEventListener('click', () => c.classList.toggle('on')));
+  document.querySelectorAll('#diet .chip').forEach(c => c.addEventListener('click', () => { const was = c.classList.contains('on'); document.querySelectorAll('#diet .chip').forEach(x => x.classList.remove('on')); if (!was) c.classList.add('on'); }));
 
   const loadingLines = ['Reading your list…', 'Checking each item against Rest & Root standards…', 'Finding cleaner picks at your store…', 'Keeping it in your budget…', 'Almost done — sorting by aisle…'];
 
@@ -241,7 +256,7 @@
     if (!list) { msg.textContent = 'Add a few items to your list first.'; return; }
     const storeV = document.getElementById('store').value;
     const budget = (document.querySelector('#budget button.on') || {}).dataset?.v || 'moderate';
-    const needs = [...document.querySelectorAll('#needs .chip.on')].map(c => c.dataset.v);
+    const needs = [...document.querySelectorAll('#needs .chip.on, #diet .chip.on')].map(c => c.dataset.v);
     store(PREFS_STORE, JSON.stringify({ store: storeV, budget, needs }));
     RR.savePrefs({ cart: { store: storeV, budget, needs } });
 
