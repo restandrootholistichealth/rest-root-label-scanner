@@ -180,7 +180,7 @@
   }
 
   // Shown when she isn't logged in, her subscription lapsed, or she hasn't bought this tool.
-  const BUY_URL = ''; // TODO: standalone checkout link for this tool, once it exists
+  const BUY_URL = 'https://restandrootholistichealth.systeme.io/ea181aea'; // $37 one-time checkout (Scanner Add-ons funnel)
   function gate(code) {
     show('form', false);
     const g = document.getElementById('gate');
@@ -188,7 +188,7 @@
     if (code === 'renew') {
       html = `<div style="font-family:Georgia,serif;font-size:20px;margin-bottom:8px;">Your subscription isn't active</div><p class="intro" style="margin-bottom:6px;">The Clean Meal Planner comes with an active scanner subscription. It looks like yours was cancelled or a payment didn't go through.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;" href="${RR.CHECKOUT}">Restart my subscription →</a>`;
     } else if (code === 'not_purchased') {
-      html = `<div style="font-family:Georgia,serif;font-size:20px;margin-bottom:8px;">Add the Clean Meal Planner</div><p class="intro" style="margin-bottom:6px;">Simple, clean dinners your family will actually eat, planned for your week, with one shopping list for all of it.</p>` + (BUY_URL ? `<a class="btn" style="display:block;text-align:center;text-decoration:none;" href="${BUY_URL}">Add it to my account →</a>` : `<a class="btn" style="display:block;text-align:center;text-decoration:none;" href="mailto:lindsay@restandrootholistic.com?subject=Add%20the%20Clean%20Meal%20Planner">Email Lindsay to add it →</a>`) + `<p class="hint" style="margin-top:12px;">Already bought it? It can take a minute to show up. <a href="#" onclick="RR.logout();location.href=RR.loginUrl('/meals');return false;" style="color:var(--deep-sage);">Log in again</a></p>`;
+      html = `<div style="font-family:Georgia,serif;font-size:20px;margin-bottom:8px;">Add the Clean Meal Planner</div><p class="intro" style="margin-bottom:6px;">Simple, clean dinners your family will actually eat, planned for your week, with one shopping list for all of it.</p>` + (BUY_URL ? `<a class="btn" style="display:block;text-align:center;text-decoration:none;" href="${BUY_URL}">Add it for $37, one time →</a><p class="hint" style="margin-top:8px;">Use the same email you log in with and it unlocks automatically.</p>` : `<a class="btn" style="display:block;text-align:center;text-decoration:none;" href="mailto:lindsay@restandrootholistic.com?subject=Add%20the%20Clean%20Meal%20Planner">Email Lindsay to add it →</a>`) + `<p class="hint" style="margin-top:12px;">Already bought it? It can take a minute to show up. <a href="#" onclick="RR.logout();location.href=RR.loginUrl('/meals');return false;" style="color:var(--deep-sage);">Log in again</a></p>`;
     } else {
       html = `<div style="font-family:Georgia,serif;font-size:20px;margin-bottom:8px;">Log in to use the Clean Meal Planner</div><p class="intro" style="margin-bottom:6px;">Use the email you bought with. We'll send you a 6-digit code — no password needed.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;" href="${RR.loginUrl('/meals')}">Log in →</a>`;
     }
